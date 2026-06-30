@@ -1,0 +1,85 @@
+cmake_minimum_required(VERSION 3.5)
+project(assist_pylib_sofapython3)
+
+macro(sofa_python_callback TARGET_NAME)
+    set_property(TARGET ${TARGET_NAME} PROPERTY EXCLUDE_FROM_ALL FALSE)
+
+    get_target_property(_type ${TARGET_NAME} TYPE)
+
+    if(_type STREQUAL "INTERFACE_LIBRARY")
+        target_compile_options(${TARGET_NAME} INTERFACE
+            -Wno-deprecated-declarations
+            -Wno-extra-semi
+        )
+    else()
+        target_compile_options(${TARGET_NAME} PRIVATE
+            -Wno-deprecated-declarations
+            -Wno-extra-semi
+        )
+    endif()
+
+    assist_target_link_library(${TARGET_NAME})
+
+    if (EXISTS "${CMAKE_BINARY_DIR}/lib/cmake/${TARGET_NAME}Config.cmake")
+        file(RENAME "${CMAKE_BINARY_DIR}/lib/cmake/${TARGET_NAME}Config.cmake" "${CMAKE_BINARY_DIR}/lib/assist/${TARGET_NAME}Config.cmake")
+    endif()
+
+    _export(TARGETS ${TARGET_NAME} FILE "${CMAKE_BINARY_DIR}/lib/assist/${TARGET_NAME}Targets.cmake")
+
+    if ("${TARGET_NAME}" STREQUAL "Plugin")
+        set_target_properties(${TARGET_NAME} PROPERTIES
+            ARCHIVE_OUTPUT_DIRECTORY ${ASSIST_INSTALL_LIBS}
+            LIBRARY_OUTPUT_DIRECTORY ${ASSIST_INSTALL_LIBS}
+            RUNTIME_OUTPUT_DIRECTORY ${CMAKE_INSTALL_BIN})
+    endif()
+
+endmacro()
+
+macro(add_sofa_python)
+    assist_get_global_property(ASSIST_ACTIVATION_CALLBACK)
+    set(OLD_CALLBACK "${ASSIST_ACTIVATION_CALLBACK}")
+    assist_set_global_property(ASSIST_ACTIVATION_CALLBACK "sofa_python_callback")
+    assist_add_subdirectory(${ARGN})
+    assist_set_global_property(ASSIST_ACTIVATION_CALLBACK "${OLD_CALLBACK}")
+endmacro()
+
+#Add real sofapython 3 module (change callback to let libraries where they should in the lib directoory)
+add_sofa_python(SofaPython3)
+
+set(CMAKE_CXX_STANDARD 17)
+add_compile_options(-Wall -Wextra -Wpedantic -Wno-deprecated -Wno-deprecated-declarations)
+
+set(CMAKE_CXX_FLAGS -Wl,--no-as-needed)
+
+include_directories(src/)
+
+file(GLOB_RECURSE HEADER_FILES
+    "src/*.h"
+    "src/*.inl"
+)
+
+file(GLOB_RECURSE SOURCE_FILES
+    "src/*.cpp"
+)
+
+find_package(assist_pylib REQUIRED )
+find_package(assist_sofa REQUIRED)
+
+find_package(SofaPython3::Plugin REQUIRED)
+
+add_library(${PROJECT_NAME} SHARED ${SOURCE_FILES} ${HEADER_FILES})
+target_link_libraries(${PROJECT_NAME}
+    assist_pylib
+    assist_sofa
+    SofaPython3::Plugin
+)
+
+assist_create_autoload(${PROJECT_NAME}
+    assist_pylib
+    assist_sofa
+)
+
+##Copy Sofapython dir to install
+add_custom_target(copy_python3 ALL
+    COMMAND ${CMAKE_COMMAND} -E copy_directory ${CMAKE_BINARY_DIR}/lib/python3 ${ASSIST_INSTALL_LIBS}/python3
+)
