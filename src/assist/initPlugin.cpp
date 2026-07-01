@@ -44,7 +44,8 @@ static void initPlugin(void) {
     PythonEnvironment::Init();
     PythonEnvironment::addPluginManagerCallback();
 
-    PyObject* sys = PyImport_ImportModule("Sofa");
+    setenv("SOFA_ROOT", core::helper::PluginRepository::getLibDirPath().c_str(), 1);
+    PyImport_ImportModule("Sofa");
 
     PyWrapperCreatorFactory::add<sofa::core::objectmodel::Base>(&create_sofa_object);
 }

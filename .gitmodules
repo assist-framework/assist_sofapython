@@ -1,3 +1,4 @@
 [submodule "SofaPython3"]
 	path = SofaPython3
 	url = https://www.github.com/sofa-framework/SofaPython3.git
+	branch = master
