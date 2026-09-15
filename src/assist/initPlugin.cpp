@@ -18,6 +18,8 @@ using sofapython3::PythonEnvironment;
 #include <sofa/simulation/init.h>
 #include <sofa/helper/init.h>
 #include <sofa/simulation/graph/init.h>
+#include <cstdlib>
+#include <string>
 
 namespace assist::pylib {
 
@@ -32,6 +34,9 @@ static PyObject * create_sofa_object(sofa::core::objectmodel::Base * object, PyW
 
 static void initPlugin(void) __attribute__((constructor));
 static void initPlugin(void) {
+
+    const char * disabled=std::getenv("ASSIST_DISABLE_SOFAPYTHON3");
+    if (disabled && std::string(disabled)=="1") return;
 
 //    sofapython3::init();
 
