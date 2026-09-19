@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.5)
+cmake_minimum_required(VERSION 3.10)
 project(assist_pylib_sofapython3)
 
 macro(sofa_python_callback TARGET_NAME)
