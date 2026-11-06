@@ -18,6 +18,29 @@ macro(sofa_python_callback TARGET_NAME)
         )
     endif()
 
+    # Work around GCC 13's IPA modref internal compiler error in the
+    # SofaPython3 pybind11 bindings. Configure this in the Assist wrapper,
+    # without modifying the external SofaPython3 submodule.
+    # Per-source options appear after inherited pybind11::lto flags.
+    if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU"
+       AND CMAKE_CXX_COMPILER_VERSION VERSION_GREATER_EQUAL 13
+       AND CMAKE_CXX_COMPILER_VERSION VERSION_LESS 14
+       AND "${TARGET_NAME}" MATCHES "^Bindings\\."
+       AND NOT _type STREQUAL "INTERFACE_LIBRARY")
+        set_property(TARGET ${TARGET_NAME} PROPERTY INTERPROCEDURAL_OPTIMIZATION FALSE)
+        get_target_property(_sp3_sources ${TARGET_NAME} SOURCES)
+        if(_sp3_sources)
+            foreach(_sp3_source IN LISTS _sp3_sources)
+                if(_sp3_source MATCHES "\\.(cpp|cxx|cc|C)$")
+                    set_property(SOURCE "${_sp3_source}"
+                        TARGET_DIRECTORY ${TARGET_NAME}
+                        APPEND PROPERTY COMPILE_OPTIONS -fno-lto)
+                endif()
+            endforeach()
+        endif()
+        target_link_options(${TARGET_NAME} PRIVATE -fno-lto)
+    endif()
+
     assist_target_link_library(${TARGET_NAME})
 
     if (EXISTS "${CMAKE_BINARY_DIR}/lib/cmake/${TARGET_NAME}Config.cmake")
