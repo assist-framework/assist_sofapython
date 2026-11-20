@@ -3,6 +3,7 @@ project(assist_pylib_sofapython3)
 
 macro(sofa_python_callback TARGET_NAME)
     set_property(TARGET ${TARGET_NAME} PROPERTY EXCLUDE_FROM_ALL FALSE)
+    assist_mark_target_external(${TARGET_NAME})
 
     get_target_property(_type ${TARGET_NAME} TYPE)
 
@@ -13,6 +14,7 @@ macro(sofa_python_callback TARGET_NAME)
         )
     else()
         target_compile_options(${TARGET_NAME} PRIVATE
+            -w
             -Wno-deprecated-declarations
             -Wno-extra-semi
         )
