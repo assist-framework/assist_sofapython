@@ -100,10 +100,7 @@ target_link_libraries(${PROJECT_NAME}
 
 assist_create_plugin(${PROJECT_NAME}
     persistence [[silent]]
-    auto-load [[
-assist_pylib
-assist_sofa
-]])
+)
 
 ##Copy Sofapython dir to install
 add_custom_target(copy_python3 ALL

@@ -19,6 +19,7 @@ using sofapython3::PythonEnvironment;
 #include <sofa/helper/init.h>
 #include <sofa/simulation/graph/init.h>
 #include <cstdlib>
+#include <filesystem>
 #include <string>
 
 namespace assist::pylib {
@@ -46,10 +47,14 @@ static void initPlugin(void) {
 //    sofa::simulation::core::init();
 //    sofa::simulation::graph::init();
 
+    const std::filesystem::path assistLibDir(
+        core::helper::PluginRepository::getLibDirPath());
+    const std::string assistPrefix=assistLibDir.parent_path().string();
+    setenv("SOFA_ROOT", assistPrefix.c_str(), 0);
+
     PythonEnvironment::Init();
     PythonEnvironment::addPluginManagerCallback();
 
-    setenv("SOFA_ROOT", core::helper::PluginRepository::getLibDirPath().c_str(), 1);
     PyImport_ImportModule("Sofa");
 
     PyWrapperCreatorFactory::add<sofa::core::objectmodel::Base>(&create_sofa_object);
