@@ -33,7 +33,11 @@ static PyObject * create_sofa_object(sofa::core::objectmodel::Base * object, PyW
     return nullptr;
 }
 
-static void initPlugin(void) __attribute__((constructor));
+static void initPlugin();
+static const bool initPluginAtLoad = []() {
+    initPlugin();
+    return true;
+}();
 static void initPlugin(void) {
 
     const char * disabled=std::getenv("ASSIST_DISABLE_SOFAPYTHON3");
