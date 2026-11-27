@@ -54,7 +54,12 @@ static void initPlugin(void) {
     const std::filesystem::path assistLibDir(
         core::helper::PluginRepository::getLibDirPath());
     const std::string assistPrefix=assistLibDir.parent_path().string();
+#ifdef _WIN32
+    if (std::getenv("SOFA_ROOT") == nullptr)
+        _putenv_s("SOFA_ROOT", assistPrefix.c_str());
+#else
     setenv("SOFA_ROOT", assistPrefix.c_str(), 0);
+#endif
 
     PythonEnvironment::Init();
     PythonEnvironment::addPluginManagerCallback();
