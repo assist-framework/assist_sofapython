@@ -127,3 +127,19 @@ add_custom_target(copy_python3 ALL
         -P "${CMAKE_CURRENT_SOURCE_DIR}/copy_python_runtime.cmake"
     VERBATIM
 )
+
+# The runtime package contains Python extension modules, not just .py files.
+# A targeted Assist plugin build must compile them before copying the package;
+# otherwise PyFile imports SofaRuntime or Sofa.Helper from an incomplete tree.
+foreach(_sofa_python_binding IN ITEMS
+        Bindings.SofaRuntime Bindings.Sofa.Helper Bindings.Sofa.Core
+        Bindings.Sofa.Simulation Bindings.Sofa.Types Bindings.SofaTypes)
+    if(TARGET ${_sofa_python_binding})
+        add_dependencies(copy_python3 ${_sofa_python_binding})
+    endif()
+endforeach()
+
+# Scene-loading builds often request only the Assist plugin target, not ALL.
+# Its embedded interpreter needs the Python bindings in the runtime tree before
+# a PyFile can import Sofa or SofaRuntime.
+add_dependencies(${PROJECT_NAME} copy_python3)

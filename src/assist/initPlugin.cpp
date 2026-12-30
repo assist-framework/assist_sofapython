@@ -54,6 +54,21 @@ static void initPlugin(void) {
     const std::filesystem::path assistLibDir(
         core::helper::PluginRepository::getLibDirPath());
     const std::string assistPrefix=assistLibDir.parent_path().string();
+    // SofaPython3 searches its own plugin tree, while Assist installs the
+    // bindings next to its libraries. Make that real install location visible
+    // before PythonEnvironment::Init imports SofaRuntime and Sofa.
+    const std::filesystem::path pythonPackages = assistLibDir / "python3" / "site-packages";
+    if (std::filesystem::is_directory(pythonPackages)) {
+        const char* existing = std::getenv("SOFAPYTHON3_PLUGINS_PATH");
+        const std::string paths = pythonPackages.string() +
+#ifdef _WIN32
+            ((existing && *existing) ? ";" + std::string(existing) : std::string());
+        _putenv_s("SOFAPYTHON3_PLUGINS_PATH", paths.c_str());
+#else
+            ((existing && *existing) ? ":" + std::string(existing) : std::string());
+        setenv("SOFAPYTHON3_PLUGINS_PATH", paths.c_str(), 1);
+#endif
+    }
 #ifdef _WIN32
     if (std::getenv("SOFA_ROOT") == nullptr)
         _putenv_s("SOFA_ROOT", assistPrefix.c_str());
@@ -62,9 +77,18 @@ static void initPlugin(void) {
 #endif
 
     PythonEnvironment::Init();
+    if (std::filesystem::is_directory(pythonPackages))
+        PythonEnvironment::addPythonModulePath(pythonPackages.string());
     PythonEnvironment::addPluginManagerCallback();
 
-    PyImport_ImportModule("Sofa");
+    {
+        PythonEnvironment::gil lock;
+        PyObject* sofaModule = PyImport_ImportModule("Sofa");
+        if (sofaModule)
+            Py_DECREF(sofaModule);
+        else
+            PyErr_Print();
+    }
 
     PyWrapperCreatorFactory::add<sofa::core::objectmodel::Base>(&create_sofa_object);
 }
