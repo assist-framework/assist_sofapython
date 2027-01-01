@@ -100,6 +100,16 @@ void LegacyPyFile::executeFile()
     }
 }
 
+LegacyPyInit::LegacyPyInit()
+    : d_script(initData(&d_script, "script", "Python statement executed during initialization"))
+{
+}
+
+void LegacyPyInit::init()
+{
+    executeStatement(this, d_script.getValue());
+}
+
 LegacyPyStepEvent::LegacyPyStepEvent()
     : d_script(initData(&d_script, "script", "Python statement executed on a simulation step"))
     , d_begin(initData(&d_begin, true, "begin", "Execute at AnimateBegin"))
@@ -154,6 +164,11 @@ void LegacyPyKeyEvent::runScript()
         "Python file loader backed by SofaPython3");
     fileRegistration.add<LegacyPyFile>(true).addAlias("PyFile");
     sofa::core::ObjectFactory::getInstance()->registerObjects(fileRegistration);
+
+    sofa::core::ObjectRegistrationData initRegistration(
+        "Python initialization callback backed by SofaPython3");
+    initRegistration.add<LegacyPyInit>(true).addAlias("PyInit");
+    sofa::core::ObjectFactory::getInstance()->registerObjects(initRegistration);
 
     sofa::core::ObjectRegistrationData stepRegistration(
         "Python simulation-step callback backed by SofaPython3");

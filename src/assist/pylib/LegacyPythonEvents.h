@@ -23,6 +23,16 @@ private:
     std::filesystem::file_time_type m_lastWrite{};
 };
 
+class LegacyPyInit final : public sofa::core::objectmodel::BaseObject {
+public:
+    SOFA_CLASS(LegacyPyInit, sofa::core::objectmodel::BaseObject);
+
+    sofa::core::objectmodel::Data<std::string> d_script;
+
+    LegacyPyInit();
+    void init() override;
+};
+
 class LegacyPyStepEvent final : public sofa::core::objectmodel::BaseObject {
 public:
     SOFA_CLASS(LegacyPyStepEvent, sofa::core::objectmodel::BaseObject);
